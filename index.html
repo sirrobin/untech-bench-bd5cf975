@@ -1,0 +1,666 @@
+<title>Untech — Processing Technician Bench Test</title>
+
+<style>
+  :root {
+    --ground:   #f1f4f3;
+    --surface:  #ffffff;
+    --surface-2:#f7f9f8;
+    --ink:      #16201f;
+    --ink-soft: #5b6b69;
+    --line:     #d6dedb;
+    --accent:   #0c6f7a;
+    --accent-2: #e0eff0;
+    --caution:  #a95a12;
+    --good:     #2c7a4d;
+    --bad:      #ad3d2d;
+    --shadow:   0 1px 2px rgba(22,32,31,.06), 0 8px 24px -16px rgba(22,32,31,.35);
+
+    --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:   #0e1413;
+      --surface:  #171f1e;
+      --surface-2:#1d2726;
+      --ink:      #e7ecea;
+      --ink-soft: #93a4a1;
+      --line:     #2a3634;
+      --accent:   #4dc0cc;
+      --accent-2: #123230;
+      --caution:  #d9913f;
+      --good:     #5fba89;
+      --bad:      #e0705c;
+      --shadow:   0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.9);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0e1413; --surface:#171f1e; --surface-2:#1d2726; --ink:#e7ecea;
+    --ink-soft:#93a4a1; --line:#2a3634; --accent:#4dc0cc; --accent-2:#123230;
+    --caution:#d9913f; --good:#5fba89; --bad:#e0705c;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.9);
+  }
+  :root[data-theme="light"] {
+    --ground:#f1f4f3; --surface:#ffffff; --surface-2:#f7f9f8; --ink:#16201f;
+    --ink-soft:#5b6b69; --line:#d6dedb; --accent:#0c6f7a; --accent-2:#e0eff0;
+    --caution:#a95a12; --good:#2c7a4d; --bad:#ad3d2d;
+    --shadow:0 1px 2px rgba(22,32,31,.06), 0 8px 24px -16px rgba(22,32,31,.35);
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 20px 96px; }
+
+  /* ---------- rail ---------- */
+  .rail {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .rail-inner {
+    max-width: 800px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; gap: 16px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+    color: var(--ink-soft);
+  }
+  .rail-count { color: var(--ink); }
+  .rail-bar {
+    flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden;
+  }
+  .rail-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  .clock { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .clock.low { color: var(--bad); }
+
+  /* ---------- header ---------- */
+  header.masthead { padding: 56px 0 32px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase;
+    letter-spacing: .16em; color: var(--accent); margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.08; letter-spacing: -.02em; font-weight: 700;
+    text-wrap: balance; margin-bottom: 14px;
+  }
+  .lede { font-size: 17px; color: var(--ink-soft); max-width: 60ch; }
+  .lede + .lede { margin-top: 10px; }
+
+  .brief {
+    margin-top: 28px; border: 1px solid var(--line); background: var(--surface);
+    border-radius: 4px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .brief div { padding: 14px 18px; border-right: 1px solid var(--line); }
+  .brief div:last-child { border-right: 0; }
+  .brief dt {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--ink-soft); margin-bottom: 4px;
+  }
+  .brief dd { font-size: 15px; font-weight: 600; }
+
+  /* ---------- identity ---------- */
+  .idcard {
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 4px; padding: 20px; box-shadow: var(--shadow);
+    display: grid; gap: 14px; grid-template-columns: 1fr 1fr;
+  }
+  .idcard .full { grid-column: 1 / -1; }
+  label.field { display: block; }
+  label.field span {
+    display: block; font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); margin-bottom: 6px;
+  }
+  input[type="text"], input[type="email"], textarea {
+    width: 100%; font-family: inherit; font-size: 15px; color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px;
+    padding: 9px 11px;
+  }
+  textarea { resize: vertical; min-height: 108px; line-height: 1.5; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, .opt:focus-within {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* ---------- stages ---------- */
+  .stage { margin-top: 52px; }
+  .stage-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  .stage-no {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 2px;
+    padding: 1px 6px; flex: none;
+  }
+  .stage-head h2 {
+    font-family: var(--font-display); font-size: 20px; font-weight: 650;
+    letter-spacing: -.01em; flex: none;
+  }
+  .stage-head .rule { flex: 1; height: 1px; background: var(--line); }
+
+  /* ---------- questions ---------- */
+  .q {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .q-no {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+    color: var(--ink-soft); margin-bottom: 8px;
+  }
+  .q-text { font-size: 16.5px; font-weight: 600; margin-bottom: 14px; text-wrap: pretty; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt {
+    display: flex; gap: 11px; align-items: flex-start; cursor: pointer;
+    border: 1px solid var(--line); border-left: 3px solid var(--line);
+    border-radius: 3px; padding: 10px 13px; background: var(--surface-2);
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); flex: none; }
+  .opt.picked { border-left-color: var(--accent); background: var(--accent-2); }
+  .opt span { font-size: 15px; }
+  .hint {
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft);
+    margin-top: 10px; letter-spacing: .02em;
+  }
+
+  /* ---------- submit ---------- */
+  .actions { margin-top: 40px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  button {
+    font-family: var(--font-body); font-size: 15px; font-weight: 600;
+    padding: 11px 22px; border-radius: 3px; cursor: pointer; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: var(--ground); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .note { font-size: 13.5px; color: var(--ink-soft); }
+  .note.warn { color: var(--caution); }
+
+  /* ---------- results ---------- */
+  #results { display: none; }
+  #results.show { display: block; animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #results.show { animation: none; }
+    .rail-fill { transition: none; }
+  }
+
+  .score {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 28px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .score-big {
+    font-family: var(--font-display); font-size: 52px; font-weight: 700;
+    letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .score-big small { font-size: 20px; font-weight: 500; color: var(--ink-soft); }
+  .band {
+    display: inline-block; margin-top: 12px; font-family: var(--font-mono);
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 2px; border: 1px solid currentColor;
+  }
+  .band.good { color: var(--good); }
+  .band.mid  { color: var(--caution); }
+  .band.low  { color: var(--bad); }
+
+  table.breakdown { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14.5px; }
+  table.breakdown th, table.breakdown td {
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line);
+  }
+  table.breakdown th {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--ink-soft); font-weight: 400;
+  }
+  table.breakdown td:last-child, table.breakdown th:last-child {
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+
+  .transcript {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px;
+    padding: 18px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; overflow-x: auto; max-height: 460px; overflow-y: auto;
+  }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
+           font-size: 13px; color: var(--ink-soft); }
+</style>
+
+<div class="rail">
+  <div class="rail-inner">
+    <span class="rail-count" id="railCount">0 / 13</span>
+    <span class="rail-bar"><span class="rail-fill" id="railFill"></span></span>
+    <span class="clock" id="clock">15:00</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Untech · Workshop Bench Test</div>
+    <h1>Laptop &amp; Desktop Processing Technician</h1>
+    <p class="lede">This is the short practical screen for the Hallam workshop role. It covers the things you'd actually hit on a bench day: intake and data handling, imaging, hardware fault-finding, and grading.</p>
+    <p class="lede">Answer from experience — there's no need to look anything up, and we'd rather see honest gaps than perfect guesses.</p>
+
+    <dl class="brief">
+      <div><dt>Time</dt><dd>15 minutes</dd></div>
+      <div><dt>Questions</dt><dd>11 multi-choice</dd></div>
+      <div><dt>Written</dt><dd>2 short answers</dd></div>
+      <div><dt>Send to</dt><dd>office@untech.com.au</dd></div>
+    </dl>
+
+    <div class="idcard">
+      <label class="field"><span>Your name</span><input type="text" id="candName" autocomplete="name"></label>
+      <label class="field"><span>Email</span><input type="email" id="candEmail" autocomplete="email"></label>
+      <label class="field full"><span>Years of hands-on processing / repair experience</span><input type="text" id="candYears" placeholder="e.g. 3 years, mostly ex-lease laptops"></label>
+    </div>
+  </header>
+
+  <form id="test"></form>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" id="submitBtn">Finish and score</button>
+    <span class="note" id="submitNote">You can submit with questions unanswered — blanks just score zero.</span>
+  </div>
+
+  <section id="results" aria-live="polite">
+    <div class="stage-head" style="margin-top:48px">
+      <span class="stage-no">RESULT</span>
+      <h2>Your submission</h2>
+      <span class="rule"></span>
+    </div>
+
+    <div class="score">
+      <div class="score-big" id="scoreBig">0<small> / 16</small></div>
+      <div class="band" id="scoreBand">—</div>
+      <table class="breakdown" id="breakdown">
+        <thead><tr><th>Stage</th><th>Score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <p class="note" style="margin-bottom:14px">Copy the block below and email it to <strong>office@untech.com.au</strong> with your resume. It contains your answers to the written questions as well as your score.</p>
+
+    <div class="transcript" id="transcript"></div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="copyBtn">Copy results</button>
+      <button type="button" class="btn-ghost" id="mailBtn">Open in email</button>
+      <span class="note" id="copyNote"></span>
+    </div>
+  </section>
+
+  <footer>Untech · Hallam workshop. Questions about the test itself? Reply to the ad.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STAGES = [
+    {
+      title: "Intake &amp; data handling",
+      questions: [
+        {
+          q: "What should be recorded at intake, before anything is wiped or stripped?",
+          opts: [
+            "Serial / service tag, model, and the condition it arrived in",
+            "Just the model — serials get read off the image later",
+            "RAM and storage size only; everything else is on the label",
+            "Nothing — records are created once the unit passes testing"
+          ],
+          a: 0
+        },
+        {
+          q: "A unit's drive is BitLocker-encrypted and nobody has the recovery key. What does that mean for processing?",
+          opts: [
+            "The drive is unreadable, so it can be reimaged without any wipe step",
+            "The drive has to be replaced — an encrypted drive can't be reused",
+            "You still perform and log a full sanitise before reimaging; encryption isn't a substitute for a documented wipe",
+            "Boot a live USB and try to crack the key first, for the customer's sake"
+          ],
+          a: 2
+        }
+      ]
+    },
+    {
+      title: "Imaging &amp; operating systems",
+      questions: [
+        {
+          q: "One laptop on the bench won't PXE boot to the imaging server. The other five in the batch image fine off the same switch. What do you check first?",
+          opts: [
+            "Reboot the imaging server",
+            "That it's on wired LAN, and that network boot and the right boot mode / Secure Boot state are set in its firmware",
+            "Replace the network card",
+            "Reflash the BIOS"
+          ],
+          a: 1
+        },
+        {
+          q: "You've deployed an image. The machine posts and the drive is detected in firmware, but it stops at \"No bootable device\". Most likely cause?",
+          opts: [
+            "The drive is failing and needs replacing",
+            "The image is corrupt and must be recaptured",
+            "Boot mode and partition scheme don't match — a UEFI/GPT image on a machine booting in legacy/CSM, or the reverse",
+            "The RAM is faulty"
+          ],
+          a: 2
+        },
+        {
+          q: "Why generalise an image (e.g. Sysprep) before capturing it?",
+          opts: [
+            "It compresses the image so it deploys faster",
+            "It strips machine-specific identifiers so every deployed unit is unique on a network and activates properly",
+            "It's only needed for server operating systems",
+            "It removes the need to install drivers afterwards"
+          ],
+          a: 1
+        },
+        {
+          q: "A business-class laptop from ~2018 onward needs Windows reinstalled. Where does its OEM licence usually live?",
+          opts: [
+            "On a COA sticker under the battery — without it the unit can't be licensed",
+            "Embedded in the firmware, so a matching Windows edition activates on its own",
+            "It's tied to the previous owner's Microsoft account and can't be reused",
+            "Nowhere — every refurb needs a new retail key"
+          ],
+          a: 1
+        }
+      ]
+    },
+    {
+      title: "Hardware, testing &amp; repair",
+      questions: [
+        {
+          q: "You open a unit and the battery is visibly swollen and lifting the trackpad. What now?",
+          opts: [
+            "Press it back down, refit the panel and mark the unit for battery replacement",
+            "Puncture it to release the gas before removing it",
+            "Isolate it — don't pierce or crush it, remove it carefully into the designated non-flammable container, log it, and quarantine the unit for a new battery",
+            "Bin it with the general e-waste"
+          ],
+          a: 2
+        },
+        {
+          q: "A laptop is rated for DDR4-2666. You fit a compatible DDR4-3200 SODIMM. What happens?",
+          opts: [
+            "It won't post — the speeds have to match",
+            "It runs, clocking down to 2666",
+            "It runs at 3200 and overheats the board",
+            "It posts but Windows won't see the module"
+          ],
+          a: 1
+        },
+        {
+          q: "After a screen swap the display looks black, but shine a torch on it and you can see the desktop faintly. Where's the fault?",
+          opts: [
+            "The GPU has failed",
+            "Backlight side — panel cable seating, backlight fuse on the board, or a faulty panel",
+            "The wrong image was deployed",
+            "A driver problem; reinstall the display driver"
+          ],
+          a: 1
+        },
+        {
+          q: "Which of these should stop a unit from being graded for resale, rather than being a quick fix on the bench?",
+          opts: [
+            "A missing rubber foot on the base",
+            "Battery health reporting 82% of design capacity",
+            "SMART showing reallocated sector count climbing between test runs",
+            "No operating system installed"
+          ],
+          a: 2
+        },
+        {
+          q: "A desktop throttles hard under load. Fan spins up, chassis airflow is clear, ambient is normal. Most likely fix?",
+          opts: [
+            "Add more RAM",
+            "Replace the power supply",
+            "Strip and clean the heatsink fins and fan, repaste the CPU, and confirm the cooler is seated with even mounting pressure",
+            "Underclock the CPU in firmware and move on"
+          ],
+          a: 2
+        }
+      ]
+    }
+  ];
+
+  var WRITTEN = [
+    {
+      q: "Walk us through how you'd image a batch of 20 identical laptops — from the moment they hit your bench to a unit that's ready to grade. Name the tools you'd use.",
+      ph: "Tools, order of operations, how you'd keep track of which unit is where…"
+    },
+    {
+      q: "Tell us about the trickiest repair or fault you've diagnosed. What was the symptom, how did you narrow it down, and how did it end?",
+      ph: "An honest \"couldn't fix it, here's what I learned\" is a fine answer."
+    }
+  ];
+
+  var TOTAL_MC = 0;
+  STAGES.forEach(function (s) { TOTAL_MC += s.questions.length; });
+  var TOTAL_ITEMS = TOTAL_MC + WRITTEN.length;
+
+  /* ---------- render ---------- */
+  var form = document.getElementById("test");
+  var n = 0;
+
+  STAGES.forEach(function (stage, si) {
+    var sec = document.createElement("section");
+    sec.className = "stage";
+
+    var head = document.createElement("div");
+    head.className = "stage-head";
+    head.innerHTML =
+      '<span class="stage-no">STAGE ' + (si + 1) + '</span>' +
+      '<h2>' + stage.title + '</h2>' +
+      '<span class="rule"></span>';
+    sec.appendChild(head);
+
+    stage.questions.forEach(function (item) {
+      n += 1;
+      var idx = n;
+      var card = document.createElement("div");
+      card.className = "q";
+
+      var no = document.createElement("div");
+      no.className = "q-no";
+      no.textContent = "Q" + String(idx).padStart(2, "0");
+      card.appendChild(no);
+
+      var qt = document.createElement("div");
+      qt.className = "q-text";
+      qt.textContent = item.q;
+      card.appendChild(qt);
+
+      var opts = document.createElement("div");
+      opts.className = "opts";
+      item.opts.forEach(function (text, oi) {
+        var lab = document.createElement("label");
+        lab.className = "opt";
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q" + idx;
+        input.value = String(oi);
+        var span = document.createElement("span");
+        span.textContent = text;
+        lab.appendChild(input);
+        lab.appendChild(span);
+        opts.appendChild(lab);
+
+        input.addEventListener("change", function () {
+          Array.prototype.forEach.call(opts.children, function (el) { el.classList.remove("picked"); });
+          lab.classList.add("picked");
+          updateProgress();
+        });
+      });
+      card.appendChild(opts);
+      sec.appendChild(card);
+    });
+
+    form.appendChild(sec);
+  });
+
+  var wsec = document.createElement("section");
+  wsec.className = "stage";
+  wsec.innerHTML =
+    '<div class="stage-head">' +
+      '<span class="stage-no">STAGE ' + (STAGES.length + 1) + '</span>' +
+      '<h2>In your own words</h2><span class="rule"></span>' +
+    '</div>';
+  WRITTEN.forEach(function (item, wi) {
+    var card = document.createElement("div");
+    card.className = "q";
+    var no = document.createElement("div");
+    no.className = "q-no";
+    no.textContent = "W" + (wi + 1);
+    card.appendChild(no);
+    var qt = document.createElement("div");
+    qt.className = "q-text";
+    qt.textContent = item.q;
+    card.appendChild(qt);
+    var ta = document.createElement("textarea");
+    ta.id = "w" + wi;
+    ta.placeholder = item.ph;
+    ta.addEventListener("input", updateProgress);
+    card.appendChild(ta);
+    wsec.appendChild(card);
+  });
+  form.appendChild(wsec);
+
+  /* ---------- progress ---------- */
+  var railCount = document.getElementById("railCount");
+  var railFill = document.getElementById("railFill");
+  railCount.textContent = "0 / " + TOTAL_ITEMS;
+
+  function answeredCount() {
+    var c = 0;
+    for (var i = 1; i <= TOTAL_MC; i++) {
+      if (form.querySelector('input[name="q' + i + '"]:checked')) c++;
+    }
+    WRITTEN.forEach(function (_, wi) {
+      if (document.getElementById("w" + wi).value.trim().length > 2) c++;
+    });
+    return c;
+  }
+  function updateProgress() {
+    var c = answeredCount();
+    railCount.textContent = c + " / " + TOTAL_ITEMS;
+    railFill.style.width = (c / TOTAL_ITEMS * 100) + "%";
+  }
+
+  /* ---------- clock ---------- */
+  var LIMIT = 15 * 60;
+  var left = LIMIT;
+  var clock = document.getElementById("clock");
+  var done = false;
+  var ticker = setInterval(function () {
+    left -= 1;
+    if (left <= 60) clock.classList.add("low");
+    if (left <= 0) {
+      left = 0;
+      clearInterval(ticker);
+      render(true);
+    }
+    clock.textContent = fmt(left);
+  }, 1000);
+  function fmt(s) {
+    var m = Math.floor(s / 60);
+    return String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  /* ---------- scoring ---------- */
+  function render(auto) {
+    if (done) return;
+    done = true;
+    clearInterval(ticker);
+
+    var name = document.getElementById("candName").value.trim() || "(name not given)";
+    var email = document.getElementById("candEmail").value.trim() || "(email not given)";
+    var years = document.getElementById("candYears").value.trim() || "(not given)";
+
+    var total = 0, qi = 0, rows = [], lines = [];
+
+    lines.push("UNTECH BENCH TEST — PROCESSING TECHNICIAN");
+    lines.push("Candidate : " + name);
+    lines.push("Email     : " + email);
+    lines.push("Experience: " + years);
+    lines.push("Time used : " + fmt(LIMIT - left) + (auto ? "  (time expired)" : ""));
+    lines.push("");
+
+    STAGES.forEach(function (stage, si) {
+      var got = 0;
+      stage.questions.forEach(function (item) {
+        qi += 1;
+        var picked = form.querySelector('input[name="q' + qi + '"]:checked');
+        var val = picked ? parseInt(picked.value, 10) : -1;
+        if (val === item.a) { got++; total++; }
+        lines.push("Q" + String(qi).padStart(2, "0") + "  " +
+                   (val === item.a ? "correct  " : (val === -1 ? "blank    " : "wrong    ")) +
+                   "chose: " + (val === -1 ? "—" : String.fromCharCode(65 + val)) +
+                   "   key: " + String.fromCharCode(65 + item.a));
+      });
+      rows.push([stage.title.replace(/&amp;/g, "&"), got + " / " + stage.questions.length]);
+    });
+
+    lines.push("");
+    lines.push("SCORE: " + total + " / " + TOTAL_MC);
+    lines.push("");
+    WRITTEN.forEach(function (item, wi) {
+      var v = document.getElementById("w" + wi).value.trim();
+      lines.push("W" + (wi + 1) + ". " + item.q);
+      lines.push(v ? v : "(left blank)");
+      lines.push("");
+    });
+
+    document.getElementById("scoreBig").innerHTML = total + "<small> / " + TOTAL_MC + "</small>";
+
+    var band = document.getElementById("scoreBand");
+    if (total >= 9) { band.textContent = "Strong — bench ready"; band.className = "band good"; }
+    else if (total >= 6) { band.textContent = "Workable — worth a conversation"; band.className = "band mid"; }
+    else { band.textContent = "Below the bar for this role"; band.className = "band low"; }
+
+    var tbody = document.querySelector("#breakdown tbody");
+    tbody.innerHTML = "";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td"); td1.textContent = r[0];
+      var td2 = document.createElement("td"); td2.textContent = r[1];
+      tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
+    });
+
+    var text = lines.join("\n");
+    document.getElementById("transcript").textContent = text;
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      navigator.clipboard.writeText(text).then(function () {
+        document.getElementById("copyNote").textContent = "Copied — paste it into your email.";
+      }, function () {
+        document.getElementById("copyNote").textContent = "Couldn't copy automatically — select the text above and copy it.";
+      });
+    });
+    document.getElementById("mailBtn").addEventListener("click", function () {
+      var subject = "Bench test — " + name;
+      window.location.href = "mailto:office@untech.com.au?subject=" +
+        encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+    });
+
+    document.getElementById("submitBtn").disabled = true;
+    document.getElementById("submitBtn").style.opacity = ".45";
+    document.getElementById("submitNote").textContent = auto
+      ? "Time's up — your answers were submitted as they stood."
+      : "Submitted.";
+    if (auto) document.getElementById("submitNote").className = "note warn";
+
+    var res = document.getElementById("results");
+    res.classList.add("show");
+    res.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("submitBtn").addEventListener("click", function () { render(false); });
+})();
+</script>
