@@ -1,6 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Untech — Processing Technician Bench Test</title>
-
 <style>
+  * { box-sizing: border-box; }
   :root {
     --ground:   #f1f4f3;
     --surface:  #ffffff;
@@ -230,6 +235,8 @@
   footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
            font-size: 13px; color: var(--ink-soft); }
 </style>
+</head>
+<body>
 
 <div class="rail">
   <div class="rail-inner">
@@ -276,7 +283,7 @@
     </div>
 
     <div class="score">
-      <div class="score-big" id="scoreBig">0<small> / 16</small></div>
+      <div class="score-big" id="scoreBig">0<small> / 11</small></div>
       <div class="band" id="scoreBand">—</div>
       <table class="breakdown" id="breakdown">
         <thead><tr><th>Stage</th><th>Score</th></tr></thead>
@@ -664,3 +671,5 @@
   document.getElementById("submitBtn").addEventListener("click", function () { render(false); });
 })();
 </script>
+</body>
+</html>
